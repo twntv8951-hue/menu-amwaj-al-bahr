@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>منيو مطعم أمواج البحر</title>
+  <style>
+    :root{--navy:#092640;--gold:#d8ad50;--sea:#18a6a6;--bg:#f3f7fa;--card:#fff}
+    *{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--navy);padding-bottom:100px}
+    header{background:linear-gradient(135deg,var(--navy),#123f68);color:white;padding:18px}
+    .top{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+    h1{margin:0;font-size:22px}.table{border:1px solid var(--gold);border-radius:12px;padding:7px}
+    select,input,button,textarea{font:inherit}
+    select{border:0;background:transparent;color:var(--gold);font-weight:bold}
+    main{max-width:900px;margin:auto;padding:12px}
+    h2{border-bottom:2px solid #eee;padding-bottom:8px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .item{background:var(--card);border:1px solid #dde6ed;border-radius:15px;padding:14px}
+    .item b{font-size:18px}.price{color:#138f8f;font-weight:bold}
+    .desc{color:#66788a;font-size:14px}.add{width:100%;border:0;border-radius:10px;padding:11px;background:var(--navy);color:white;font-weight:bold;margin-top:10px}
+    .qty{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+    .qty button{width:34px;height:34px;border-radius:50%;border:1px solid #ccd8e1;background:white}
+    #cart{position:fixed;z-index:5;left:12px;right:12px;bottom:12px;max-width:850px;margin:auto;border:2px solid var(--gold);border-radius:14px;background:var(--navy);color:white;padding:13px;display:none;justify-content:space-between;align-items:center;font-weight:bold}
+    #sheet{display:none;position:fixed;inset:0;background:#05223acc;z-index:10;align-items:flex-end;justify-content:center}
+    #sheet.open{display:flex}.panel{background:white;width:100%;max-width:650px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px}
+    .line{border-bottom:1px solid #ddd;padding:10px 0}.line-row,.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    textarea{width:100%;min-height:65px;margin-top:12px;border:1px solid #ddd;border-radius:9px;padding:8px}
+    .wa{width:100%;border:0;border-radius:12px;padding:14px;background:#25d366;color:white;font-size:17px;font-weight:bold}
+  </style>
+</head>
+<body>
+<header><div class="top"><h1>⚓ مطعم أمواج البحر</h1><label class="table">🪑 <select id="table"><option value="">اختر الترابيزة</option></select></label></div></header>
+<main id="menu"></main>
+<div id="cart"></div>
+<div id="sheet"><div class="panel" id="panel"></div></div>
+<script>
+const WA="201283216574";
+const menu=[
+ {title:"🐟 الأسماك",items:[
+  ["f1","سمك دنيس",250,"مشوي"],
+  ["f2","سمك قاروص",280,"مشوي"],
+  ["f3","فيليه سمك",210,"مشوي"],
+  ["f4","بوري مشكل",220,"مشوي"]
+ ]},
+ {title:"🦐 الجمبري والسي فود",items:[
+  ["s1","جمبري جامبو",390,"مشوي"],
+  ["s2","كالاماري",230,"مقلي"],
+  ["s3","طبق سي فود مشكل",450,"مشوي"],
+  ["s4","كابوريا",360,"مسلوق"]
+ ]},
+ {title:"🍲 الطواجن والأرز",items:[
+  ["t1","طاجن جمبري بالكريمة",290,"طاجن"],
+  ["t2","طاجن سبيط",250,"طاجن"],
+  ["t3","أرز صيادية",70,"أرز"],
+  ["t4","أرز بالجمبري",140,"أرز"]
+ ]},
+ {title:"🥗 السلطات والمقبلات",items:[
+  ["m1","سلطة خضراء",35,"سلطة"],
+  ["m2","طحينة",30,"مقبلات"],
+  ["m3","شوربة سي فود",80,"شوربة"],
+  ["m4","عيش بلدي",10,"خبز"]
+ ]},
+ {title:"🥤 المشروبات",items:[
+  ["d1","عصير ليمون بالنعناع",45,"طازج"],
+  ["d2","عصير مانجو",55,"طازج"],
+  ["d3","مياه معدنية",15,"زجاجة"],
+  ["d4","شاي / قهوة",30,"ساخن"]
+ ]}
+];
+let table="",cart=[],note="";
+const tableSelect=document.querySelector("#table");
+for(let i=1;i<=30;i++) tableSelect.add(new Option("ترابيزة "+i,i));
+tableSelect.onchange=()=>{table=tableSelect.value};
+document.querySelector("#menu").innerHTML=menu.map(sec=>`<section><h2>${sec.title}</h2><div class="grid">${sec.items.map(x=>`<article class="item"><div class="row"><b>${x[1]}</b><span class="price">${x[2]} ج.م</span></div><p class="desc">${x[3]}</p><div class="qty"><button onclick="changeQty('${x[0]}',-1)">−</button><span id="q-${x[0]}">1</span><button onclick="changeQty('${x[0]}',1)">+</button></div><button class="add" onclick="add('${x[0]}','${x[1]}',${x[2]})">إضافة للطلب</button></article>`).join("")}</div></section>`).join("");
+function changeQty(id,n){let q=document.getElementById("q-"+id);q.textContent=Math.max(1,+q.textContent+n)}
+function add(id,name,price){let qty=+document.getElementById("q-"+id).textContent;let found=cart.find(x=>x.id==id);if(found)found.qty+=qty;else cart.push({id,name,price,qty,note:""});document.getElementById("q-"+id).textContent=1;update()}
+function update(){let n=cart.reduce((s,x)=>s+x.qty,0),sum=cart.reduce((s,x)=>s+x.qty*x.price,0);let el=document.querySelector("#cart");el.style.display=n?"flex":"none";el.innerHTML=`<span>🛒 ${n} صنف</span><strong>${sum} ج.م</strong>`;el.onclick=openCart}
+function openCart(){document.querySelector("#sheet").classList.add("open");render()}
+document.querySelector("#sheet").onclick=e=>{if(e.target.id=="sheet")e.target.classList.remove("open")};
+function render(){let sum=cart.reduce((s,x)=>s+x.qty*x.price,0);document.querySelector("#panel").innerHTML=`<div class="row"><h2>سلة الطلبات${table?" - ترابيزة "+table:""}</h2><button onclick="document.querySelector('#sheet').classList.remove('open')">✕</button></div>`+cart.map((x,i)=>`<div class="line"><div class="line-row"><b>${x.name}</b><button onclick="removeItem(${i})">حذف</button></div><div class="line-row"><span>${x.qty} × ${x.price} ج.م</span><b>${x.qty*x.price} ج.م</b></div></div>`).join("")+`<textarea id="note" placeholder="ملاحظات عامة">${note}</textarea><h3>الإجمالي: ${sum} ج.م</h3><button class="wa" onclick="send()">إرسال الطلب عبر واتساب</button>`;document.querySelector("#note").oninput=e=>note=e.target.value}
+function removeItem(i){cart.splice(i,1);update();render()}
+function send(){if(!table){alert("اختر رقم الترابيزة أولاً");return}if(!cart.length)return;let msg=`🌊 مطعم أمواج البحر 🌊\n🪑 ترابيزة ${table}\n\n`;cart.forEach((x,i)=>msg+=`${i+1}. ${x.name} - الكمية ${x.qty} - ${x.qty*x.price} ج.م\n`);if(note)msg+=`\nملاحظات: ${note}\n`;let sum=cart.reduce((s,x)=>s+x.qty*x.price,0);msg+=`\nالإجمالي: ${sum} ج.م`;window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank")}
+</script>
+</body>
+</html>
